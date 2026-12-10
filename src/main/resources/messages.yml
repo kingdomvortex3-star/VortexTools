@@ -1,0 +1,40 @@
+
+prefix: "&8[&bᴠᴏʀᴛᴇxᴛᴏᴏʟs&8] "
+
+general:
+  no-permission: "&cKamu tidak memiliki izin."
+  player-only: "&cPerintah ini hanya bisa digunakan pemain."
+  player-not-found: "&cPemain tidak ditemukan."
+  reload: "&aKonfigurasi berhasil dimuat ulang."
+
+level:
+  info:
+    - "&8&m------------------------------"
+    - "&b&lᴠᴏʀᴛᴇxᴛᴏᴏʟs &7- &fᴘʀᴏꜰɪʟᴇ"
+    - "&7Level: &f{level}"
+    - "&7Tier: &b{tier}"
+    - "&7Total XP: &f{xp}"
+    - "&7XP berikutnya: &f{next_xp}"
+    - "&8&m------------------------------"
+  level-up: "&a✦ Level kamu meningkat menjadi &f{level}&a!"
+  tier-up: "&b✦ TIER UP! &f{player} &7mencapai tier &b{tier}&7!"
+  max-level: "&eKamu sudah mencapai level maksimum."
+
+mining:
+  locked: "&cPickaxe kamu belum cukup kuat untuk menambang blok ini."
+  xp-gained: "&a+{xp} Mining XP"
+
+mana:
+  insufficient: "&cMana kamu tidak cukup!"
+  status: "&bMana: &f{mana}&7/&f{max_mana}"
+  regenerated: "&b+{amount} Mana"
+
+admin:
+  usage:
+    - "&b/vtools reload"
+    - "&b/vtools setlevel <player> <level>"
+    - "&b/vtools addxp <player> <amount>"
+    - "&b/vtools removexp <player> <amount>"
+  setlevel: "&aLevel {player} berhasil diatur menjadi {level}."
+  addxp: "&aBerhasil menambahkan {amount} XP kepada {player}."
+  removexp: "&aBerhasil mengurangi {amount} XP dari {player}."
