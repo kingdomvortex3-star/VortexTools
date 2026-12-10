@@ -1,0 +1,20 @@
+
+name: VortexTools
+version: 1.0.0
+main: id.kingdomvortex.vortextools.VortexTools
+api-version: '26.3'
+author: KingdomVortex
+description: Custom Tool Level, Mining XP, Mana and Abilities System
+
+commands:
+  vtools:
+    description: Main VortexTools command
+    usage: /vtools
+    aliases:
+      - vt
+      - vtool
+
+permissions:
+  vortextools.admin:
+    description: Access to VortexTools administration commands
+    default: op
