@@ -1,0 +1,71 @@
+
+settings:
+  language: "id"
+  prefix: "&8[&bᴠᴏʀᴛᴇxᴛᴏᴏʟs&8]"
+
+database:
+  file: "vortextools.db"
+
+level:
+  max-level: 30
+  xp-per-level:
+    1: 0
+    2: 100
+    3: 220
+    4: 360
+    5: 520
+    6: 700
+    7: 900
+    8: 1120
+    9: 1360
+    10: 1620
+    11: 1900
+    12: 2200
+    13: 2520
+    14: 2860
+    15: 3220
+    16: 3600
+    17: 4000
+    18: 4420
+    19: 4860
+    20: 5320
+    21: 5800
+    22: 6300
+    23: 6820
+    24: 7360
+    25: 7920
+    26: 8500
+    27: 9100
+    28: 9720
+    29: 10360
+    30: 11020
+
+mana:
+  regeneration: 5
+  regeneration-interval-seconds: 5
+  capacity:
+    wood: 100
+    stone: 150
+    copper: 200
+    gold: 250
+    iron: 300
+    diamond: 350
+    netherite: 400
+
+tool-restriction:
+  enabled: true
+  slowness:
+    enabled: true
+    duration-seconds: 5
+    amplifier: 1
+
+mining:
+  enabled: true
+  prevent-placed-ore-xp: true
+
+broadcast:
+  tier-up:
+    enabled: true
+    chat: true
+    title: true
+    sound: true
