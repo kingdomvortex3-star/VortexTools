@@ -16,7 +16,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class MiningListener implements Listener {
@@ -29,31 +28,22 @@ public class MiningListener implements Listener {
     private final Map<Material, Long> oreXp = Map.ofEntries(
             Map.entry(Material.COAL_ORE, 5L),
             Map.entry(Material.DEEPSLATE_COAL_ORE, 5L),
-
             Map.entry(Material.COPPER_ORE, 7L),
             Map.entry(Material.DEEPSLATE_COPPER_ORE, 7L),
-
             Map.entry(Material.IRON_ORE, 10L),
             Map.entry(Material.DEEPSLATE_IRON_ORE, 10L),
-
             Map.entry(Material.GOLD_ORE, 12L),
             Map.entry(Material.DEEPSLATE_GOLD_ORE, 12L),
-
             Map.entry(Material.REDSTONE_ORE, 8L),
             Map.entry(Material.DEEPSLATE_REDSTONE_ORE, 8L),
-
             Map.entry(Material.LAPIS_ORE, 8L),
             Map.entry(Material.DEEPSLATE_LAPIS_ORE, 8L),
-
             Map.entry(Material.NETHER_QUARTZ_ORE, 8L),
             Map.entry(Material.NETHER_GOLD_ORE, 10L),
-
             Map.entry(Material.DIAMOND_ORE, 22L),
             Map.entry(Material.DEEPSLATE_DIAMOND_ORE, 22L),
-
             Map.entry(Material.EMERALD_ORE, 25L),
             Map.entry(Material.DEEPSLATE_EMERALD_ORE, 25L),
-
             Map.entry(Material.ANCIENT_DEBRIS, 35L)
     );
 
@@ -92,19 +82,13 @@ public class MiningListener implements Listener {
         PlayerData data = plugin.getPlayerData(player.getUniqueId());
         if (data == null) return;
 
-        Tier playerTier = Tier.fromLevel(data.getLevel());
-
         ItemStack tool = player.getInventory().getItemInMainHand();
         Tier toolTier = Tier.fromMaterial(tool.getType());
+        Tier playerTier = Tier.fromLevel(data.getLevel());
 
         if (toolTier == null ||
-                !tool.getType().name().endsWith("_PICKAXE")) {
-            event.setCancelled(true);
-            player.sendMessage(plugin.getMessage("mining.locked"));
-            return;
-        }
-
-        if (!toolTier.canUse(requiredTier) ||
+                !tool.getType().name().endsWith("_PICKAXE") ||
+                !toolTier.canUse(requiredTier) ||
                 !playerTier.canUse(requiredTier) ||
                 !playerTier.canUse(toolTier)) {
 
@@ -113,24 +97,15 @@ public class MiningListener implements Listener {
             return;
         }
 
-        if (material == Material.GILDED_BLACKSTONE) {
-            if (!playerTier.canUse(Tier.DIAMOND) ||
-                    !toolTier.canUse(Tier.DIAMOND)) {
-                event.setCancelled(true);
-                player.sendMessage(plugin.getMessage("mining.locked"));
-                return;
-            }
-
-            data.addOreMined();
-            plugin.getLevelManager().addXp(player, 12);
-            return;
-        }
-
-        Long xp = oreXp.get(material);
-        if (xp == null) return;
-
         data.addOreMined();
-        plugin.getLevelManager().addXp(player, xp);
+
+        long xp = material == Material.GILDED_BLACKSTONE
+                ? 12L
+                : oreXp.getOrDefault(material, 0L);
+
+        if (xp > 0) {
+            plugin.getLevelManager().addXp(player, xp);
+        }
 
         plugin.savePlayer(data);
     }
@@ -142,9 +117,14 @@ public class MiningListener implements Listener {
 
         if (name.contains("COPPER_ORE")) return Tier.STONE;
 
-        if (name.contains("GOLD_ORE") ||
-                name.equals("NETHER_QUARTZ_ORE")) {
+        if (name.equals("GOLD_ORE") ||
+                name.equals("DEEPSLATE_GOLD_ORE")) {
             return Tier.COPPER;
+        }
+
+        if (name.equals("NETHER_QUARTZ_ORE") ||
+                name.equals("NETHER_GOLD_ORE")) {
+            return Tier.GOLD;
         }
 
         if (name.contains("IRON_ORE")) return Tier.GOLD;
