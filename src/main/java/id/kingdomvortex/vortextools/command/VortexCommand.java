@@ -26,34 +26,6 @@ public class VortexCommand implements CommandExecutor {
                              String label, String[] args) {
 
         if (args.length == 0) {
-
-package id.kingdomvortex.vortextools.command;
-
-import id.kingdomvortex.vortextools.VortexTools;
-import id.kingdomvortex.vortextools.level.Tier;
-import id.kingdomvortex.vortextools.player.PlayerData;
-
-import org.bukkit.Bukkit;
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandExecutor;
-import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
-
-import java.util.Comparator;
-
-public class VortexCommand implements CommandExecutor {
-
-    private final VortexTools plugin;
-
-    public VortexCommand(VortexTools plugin) {
-        this.plugin = plugin;
-    }
-
-    @Override
-    public boolean onCommand(CommandSender sender, Command command,
-                             String label, String[] args) {
-
-        if (args.length == 0) {
             if (sender instanceof Player player) {
                 plugin.getGUIManager().openMain(player);
             } else {
@@ -63,6 +35,7 @@ public class VortexCommand implements CommandExecutor {
         }
 
         switch (args[0].toLowerCase()) {
+
             case "level", "stats" -> {
                 if (sender instanceof Player player) {
                     showProfile(player);
@@ -80,8 +53,10 @@ public class VortexCommand implements CommandExecutor {
                             data.getLevel()).getMaxMana();
 
                     sender.sendMessage(plugin.getMessage("mana.status")
-                            .replace("{mana}", String.valueOf(data.getMana()))
-                            .replace("{max_mana}", String.valueOf(max)));
+                            .replace("{mana}",
+                                    String.valueOf(data.getMana()))
+                            .replace("{max_mana}",
+                                    String.valueOf(max)));
                 }
             }
 
@@ -91,7 +66,8 @@ public class VortexCommand implements CommandExecutor {
                 if (!requireAdmin(sender)) return true;
 
                 plugin.reloadConfig();
-                sender.sendMessage(plugin.getMessage("general.reload"));
+                sender.sendMessage(
+                        plugin.getMessage("general.reload"));
             }
 
             case "setlevel" -> {
@@ -126,7 +102,8 @@ public class VortexCommand implements CommandExecutor {
                                     String.valueOf(data.getLevel())));
 
                 } catch (NumberFormatException exception) {
-                    sender.sendMessage("§cLevel harus berupa angka.");
+                    sender.sendMessage(
+                            "§cLevel harus berupa angka.");
                 }
             }
 
@@ -160,8 +137,11 @@ public class VortexCommand implements CommandExecutor {
                     PlayerData data = plugin.getPlayerData(
                             target.getUniqueId());
 
+                    if (data == null) return true;
+
                     if (args[0].equalsIgnoreCase("addxp")) {
-                        plugin.getLevelManager().addXp(target, amount);
+                        plugin.getLevelManager().addXp(
+                                target, amount);
 
                         sender.sendMessage(plugin.getMessage(
                                 "admin.addxp")
@@ -200,7 +180,8 @@ public class VortexCommand implements CommandExecutor {
             }
 
             default -> {
-                sender.sendMessage("§bᴠᴏʀᴛᴇxᴛᴏᴏʟs §7- Commands");
+                sender.sendMessage(
+                        "§bᴠᴏʀᴛᴇxᴛᴏᴏʟs §7- Commands");
                 sender.sendMessage("§f/vtools §7- Open GUI");
                 sender.sendMessage("§f/vtools level §7- Level");
                 sender.sendMessage("§f/vtools mana §7- Mana");
@@ -222,21 +203,32 @@ public class VortexCommand implements CommandExecutor {
     }
 
     private void showProfile(Player player) {
-        PlayerData data = plugin.getPlayerData(player.getUniqueId());
+        PlayerData data = plugin.getPlayerData(
+                player.getUniqueId());
+
         if (data == null) return;
 
         Tier tier = Tier.fromLevel(data.getLevel());
 
-        player.sendMessage("§8§m------------------------------");
-        player.sendMessage("§b§lᴠᴏʀᴛᴇxᴛᴏᴏʟs §7- §fᴘʀᴏꜰɪʟᴇ");
-        player.sendMessage("§7Level: §f" + data.getLevel());
-        player.sendMessage("§7Tier: §b" + tier.getDisplayName());
-        player.sendMessage("§7Total XP: §f" + data.getXp());
-        player.sendMessage("§7Remaining XP: §e"
-                + plugin.getLevelManager().getRemainingXp(data));
-        player.sendMessage("§7Mana: §b" + data.getMana()
-                + "§7/§b" + tier.getMaxMana());
-        player.sendMessage("§8§m------------------------------");
+        player.sendMessage(
+                "§8§m------------------------------");
+        player.sendMessage(
+                "§b§lᴠᴏʀᴛᴇxᴛᴏᴏʟs §7- §fᴘʀᴏꜰɪʟᴇ");
+        player.sendMessage(
+                "§7Level: §f" + data.getLevel());
+        player.sendMessage(
+                "§7Tier: §b" + tier.getDisplayName());
+        player.sendMessage(
+                "§7Total XP: §f" + data.getXp());
+        player.sendMessage(
+                "§7Remaining XP: §e"
+                        + plugin.getLevelManager()
+                        .getRemainingXp(data));
+        player.sendMessage(
+                "§7Mana: §b" + data.getMana()
+                        + "§7/§b" + tier.getMaxMana());
+        player.sendMessage(
+                "§8§m------------------------------");
     }
 
     private void showTop(CommandSender sender) {
@@ -250,7 +242,8 @@ public class VortexCommand implements CommandExecutor {
                 .limit(10)
                 .toList();
 
-        sender.sendMessage("§8§m-------- §bᴠᴏʀᴛᴇxᴛᴏᴏʟs ᴛᴏᴘ §8§m--------");
+        sender.sendMessage(
+                "§8§m-------- §bᴠᴏʀᴛᴇxᴛᴏᴏʟs ᴛᴏᴘ §8§m--------");
 
         int position = 1;
 
@@ -262,7 +255,8 @@ public class VortexCommand implements CommandExecutor {
         }
 
         if (sorted.isEmpty()) {
-            sender.sendMessage("§7Belum ada data leaderboard.");
+            sender.sendMessage(
+                    "§7Belum ada data leaderboard.");
         }
     }
 
@@ -273,6 +267,7 @@ public class VortexCommand implements CommandExecutor {
 
         sender.sendMessage(plugin.getMessage(
                 "general.no-permission"));
+
         return false;
     }
 }
