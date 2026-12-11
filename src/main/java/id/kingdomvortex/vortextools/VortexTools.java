@@ -1,6 +1,7 @@
 
 package id.kingdomvortex.vortextools;
 
+import id.kingdomvortex.vortextools.ability.AbilityManager;
 import id.kingdomvortex.vortextools.command.VortexCommand;
 import id.kingdomvortex.vortextools.database.DatabaseManager;
 import id.kingdomvortex.vortextools.gui.GUIManager;
@@ -29,6 +30,7 @@ public final class VortexTools extends JavaPlugin implements Listener {
     private DatabaseManager databaseManager;
     private LevelManager levelManager;
     private GUIManager guiManager;
+    private AbilityManager abilityManager;
 
     private final Map<UUID, PlayerData> playerData =
             new ConcurrentHashMap<>();
@@ -51,12 +53,16 @@ public final class VortexTools extends JavaPlugin implements Listener {
 
         levelManager = new LevelManager(this);
         guiManager = new GUIManager(this);
+        abilityManager = new AbilityManager();
 
         getServer().getPluginManager().registerEvents(this, this);
+
         getServer().getPluginManager().registerEvents(
                 new MiningListener(this), this);
+
         getServer().getPluginManager().registerEvents(
                 new ToolRestrictionListener(this), this);
+
         getServer().getPluginManager().registerEvents(
                 new GUIListener(this, guiManager), this);
 
@@ -72,6 +78,9 @@ public final class VortexTools extends JavaPlugin implements Listener {
         }
 
         getLogger().info("VortexTools 1.0.0 enabled.");
+        getLogger().info("Registered "
+                + abilityManager.getAbilityCount()
+                + " abilities.");
     }
 
     @Override
@@ -97,7 +106,9 @@ public final class VortexTools extends JavaPlugin implements Listener {
         PlayerData data = playerData.remove(
                 event.getPlayer().getUniqueId());
 
-        if (data != null) savePlayer(data);
+        if (data != null) {
+            savePlayer(data);
+        }
     }
 
     public void loadPlayer(Player player) {
@@ -109,6 +120,7 @@ public final class VortexTools extends JavaPlugin implements Listener {
                     data.getLevel()).getMaxMana();
 
             data.setMana(Math.min(data.getMana(), maxMana));
+
             playerData.put(player.getUniqueId(), data);
 
         } catch (SQLException exception) {
@@ -128,6 +140,10 @@ public final class VortexTools extends JavaPlugin implements Listener {
 
     public GUIManager getGUIManager() {
         return guiManager;
+    }
+
+    public AbilityManager getAbilityManager() {
+        return abilityManager;
     }
 
     public void savePlayer(PlayerData data) {
