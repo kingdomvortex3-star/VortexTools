@@ -3,7 +3,10 @@ package id.kingdomvortex.vortextools;
 
 import id.kingdomvortex.vortextools.command.VortexCommand;
 import id.kingdomvortex.vortextools.database.DatabaseManager;
+import id.kingdomvortex.vortextools.gui.GUIManager;
+import id.kingdomvortex.vortextools.gui.GUIListener;
 import id.kingdomvortex.vortextools.level.LevelManager;
+import id.kingdomvortex.vortextools.level.Tier;
 import id.kingdomvortex.vortextools.listener.MiningListener;
 import id.kingdomvortex.vortextools.listener.ToolRestrictionListener;
 import id.kingdomvortex.vortextools.player.PlayerData;
@@ -25,6 +28,7 @@ public final class VortexTools extends JavaPlugin implements Listener {
 
     private DatabaseManager databaseManager;
     private LevelManager levelManager;
+    private GUIManager guiManager;
 
     private final Map<UUID, PlayerData> playerData =
             new ConcurrentHashMap<>();
@@ -39,21 +43,22 @@ public final class VortexTools extends JavaPlugin implements Listener {
         try {
             databaseManager.connect();
         } catch (SQLException exception) {
-            getLogger().severe(
-                    "Could not connect to SQLite database: "
-                            + exception.getMessage()
-            );
+            getLogger().severe("SQLite error: "
+                    + exception.getMessage());
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
 
         levelManager = new LevelManager(this);
+        guiManager = new GUIManager(this);
 
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(
                 new MiningListener(this), this);
         getServer().getPluginManager().registerEvents(
                 new ToolRestrictionListener(this), this);
+        getServer().getPluginManager().registerEvents(
+                new GUIListener(this, guiManager), this);
 
         if (getCommand("vtools") != null) {
             getCommand("vtools").setExecutor(
@@ -66,26 +71,20 @@ public final class VortexTools extends JavaPlugin implements Listener {
             loadPlayer(player);
         }
 
-        getLogger().info("VortexTools 1.0.0 has been enabled!");
+        getLogger().info("VortexTools 1.0.0 enabled.");
     }
 
     @Override
     public void onDisable() {
         for (PlayerData data : playerData.values()) {
-            try {
-                databaseManager.savePlayer(data);
-            } catch (SQLException exception) {
-                getLogger().severe(
-                        "Could not save " + data.getPlayerName()
-                );
-            }
+            savePlayer(data);
         }
 
         if (databaseManager != null) {
             databaseManager.close();
         }
 
-        getLogger().info("VortexTools has been disabled.");
+        getLogger().info("VortexTools disabled.");
     }
 
     @EventHandler
@@ -98,9 +97,7 @@ public final class VortexTools extends JavaPlugin implements Listener {
         PlayerData data = playerData.remove(
                 event.getPlayer().getUniqueId());
 
-        if (data != null) {
-            savePlayer(data);
-        }
+        if (data != null) savePlayer(data);
     }
 
     public void loadPlayer(Player player) {
@@ -108,19 +105,16 @@ public final class VortexTools extends JavaPlugin implements Listener {
             PlayerData data = databaseManager.loadPlayer(
                     player.getUniqueId(), player.getName());
 
-            int maxMana = levelManager == null
-                    ? 100
-                    : id.kingdomvortex.vortextools.level.Tier
-                    .fromLevel(data.getLevel()).getMaxMana();
+            int maxMana = Tier.fromLevel(
+                    data.getLevel()).getMaxMana();
 
             data.setMana(Math.min(data.getMana(), maxMana));
             playerData.put(player.getUniqueId(), data);
 
         } catch (SQLException exception) {
-            getLogger().severe(
-                    "Could not load player " + player.getName()
-                            + ": " + exception.getMessage()
-            );
+            getLogger().severe("Could not load "
+                    + player.getName() + ": "
+                    + exception.getMessage());
         }
     }
 
@@ -132,30 +126,38 @@ public final class VortexTools extends JavaPlugin implements Listener {
         return levelManager;
     }
 
+    public GUIManager getGUIManager() {
+        return guiManager;
+    }
+
     public void savePlayer(PlayerData data) {
+        if (databaseManager == null) return;
+
         try {
             databaseManager.savePlayer(data);
         } catch (SQLException exception) {
-            getLogger().severe(
-                    "Could not save player " + data.getPlayerName()
-                            + ": " + exception.getMessage()
-            );
+            getLogger().severe("Could not save "
+                    + data.getPlayerName() + ": "
+                    + exception.getMessage());
         }
     }
 
     public String getMessage(String path) {
-        String raw = getMessagesConfig().getString(
+        var messages = getMessagesConfig();
+
+        String prefix = messages.getString("prefix", "");
+        String message = messages.getString(
                 path, "&cMissing message: " + path);
 
-        return colorize(getMessagesConfig().getString(
-                "prefix", "") + raw);
+        return colorize(prefix + message);
     }
 
     public org.bukkit.configuration.file.FileConfiguration
     getMessagesConfig() {
         return org.bukkit.configuration.file.YamlConfiguration
                 .loadConfiguration(
-                        new java.io.File(getDataFolder(), "messages.yml"));
+                        new java.io.File(
+                                getDataFolder(), "messages.yml"));
     }
 
     public static String colorize(String text) {
@@ -176,12 +178,12 @@ public final class VortexTools extends JavaPlugin implements Listener {
 
                         if (data == null) continue;
 
-                        int maxMana = id.kingdomvortex.vortextools.level.Tier
-                                .fromLevel(data.getLevel()).getMaxMana();
+                        int max = Tier.fromLevel(
+                                data.getLevel()).getMaxMana();
 
-                        if (data.getMana() < maxMana) {
+                        if (data.getMana() < max) {
                             data.setMana(Math.min(
-                                    maxMana, data.getMana() + amount));
+                                    max, data.getMana() + amount));
                         }
                     }
                 },
