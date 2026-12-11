@@ -8,6 +8,7 @@ import id.kingdomvortex.vortextools.gui.GUIManager;
 import id.kingdomvortex.vortextools.gui.GUIListener;
 import id.kingdomvortex.vortextools.level.LevelManager;
 import id.kingdomvortex.vortextools.level.Tier;
+import id.kingdomvortex.vortextools.listener.AbilityListener;
 import id.kingdomvortex.vortextools.listener.MiningListener;
 import id.kingdomvortex.vortextools.listener.ToolRestrictionListener;
 import id.kingdomvortex.vortextools.player.PlayerData;
@@ -65,6 +66,9 @@ public final class VortexTools extends JavaPlugin implements Listener {
 
         getServer().getPluginManager().registerEvents(
                 new GUIListener(this, guiManager), this);
+
+        getServer().getPluginManager().registerEvents(
+                new AbilityListener(this), this);
 
         if (getCommand("vtools") != null) {
             getCommand("vtools").setExecutor(
