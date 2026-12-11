@@ -90,7 +90,7 @@ public class AbilityExecutor {
             case "earth_power":
                 effect(player, PotionEffectType.HASTE, 200, 1);
                 effect(player, PotionEffectType.RESISTANCE, 160, 0);
-                particles(player, Particle.BLOCK);
+                particles(player, Particle.CRIT);
                 break;
 
             case "thunder_power":
@@ -181,7 +181,7 @@ public class AbilityExecutor {
             case "earth_break":
                 effect(player, PotionEffectType.HASTE, 200, 1);
                 effect(player, PotionEffectType.RESISTANCE, 160, 0);
-                particles(player, Particle.BLOCK);
+                particles(player, Particle.CRIT);
                 break;
 
             case "thunder_dig":
@@ -199,7 +199,7 @@ public class AbilityExecutor {
             case "earth_breaker":
                 effect(player, PotionEffectType.HASTE, 260, 2);
                 effect(player, PotionEffectType.RESISTANCE, 220, 1);
-                particles(player, Particle.BLOCK);
+                particles(player, Particle.CRIT);
                 break;
 
             case "arcane_excavation":
@@ -273,7 +273,7 @@ public class AbilityExecutor {
             case "earth_strike":
                 effect(player, PotionEffectType.STRENGTH, 200, 0);
                 effect(player, PotionEffectType.RESISTANCE, 180, 0);
-                particles(player, Particle.BLOCK);
+                particles(player, Particle.CRIT);
                 break;
 
             case "thunder_strike":
