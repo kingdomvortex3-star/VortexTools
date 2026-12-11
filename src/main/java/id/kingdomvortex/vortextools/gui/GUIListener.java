@@ -14,6 +14,8 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.List;
+
 public class GUIListener implements Listener {
 
     private final VortexTools plugin;
@@ -26,25 +28,53 @@ public class GUIListener implements Listener {
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
-        if (!(event.getWhoClicked() instanceof Player player)) return;
+        if (!(event.getWhoClicked() instanceof Player player)) {
+            return;
+        }
 
         Inventory top = event.getView().getTopInventory();
+        String title = event.getView().getTitle();
 
-        if (!event.getView().getTitle().equals("ᴠᴏʀᴛᴇxᴛᴏᴏʟs")
-                && !event.getView().getTitle().startsWith("ᴠᴛ | ")) {
+        boolean isVortexGUI =
+                title.equals("ᴠᴏʀᴛᴇxᴛᴏᴏʟs")
+                || title.startsWith("ᴠᴛ | ");
+
+        if (!isVortexGUI) {
             return;
         }
 
         event.setCancelled(true);
 
-        if (event.getClickedInventory() != top) return;
+        if (event.getClickedInventory() == null) {
+            return;
+        }
+
+        if (event.getClickedInventory() != top) {
+            return;
+        }
+
+        int slot = event.getSlot();
 
         ItemStack item = event.getCurrentItem();
+
+        if (item == null || item.getType().isAir()) {
+            return;
+        }
+
+        // Back button pada halaman detail ability.
+        if (title.contains("sᴋɪʟʟs") && slot == 40) {
+            gui.openAbilities(player);
+            return;
+        }
+
         String action = gui.getAction(item);
 
-        if (action == null) return;
+        if (action == null) {
+            return;
+        }
 
         switch (action) {
+
             case "close" -> player.closeInventory();
 
             case "back" -> gui.openMain(player);
@@ -64,80 +94,159 @@ public class GUIListener implements Listener {
             case "stats" -> gui.openStats(player);
 
             case "ability_pickaxe" -> openAbilityInfo(
-                    player, "ᴘɪᴄᴋᴀxᴇ", Material.DIAMOND_PICKAXE);
+                    player,
+                    "ᴘɪᴄᴋᴀxᴇ",
+                    Material.DIAMOND_PICKAXE
+            );
 
             case "ability_axe" -> openAbilityInfo(
-                    player, "ᴀxᴇ", Material.DIAMOND_AXE);
+                    player,
+                    "ᴀxᴇ",
+                    Material.DIAMOND_AXE
+            );
 
             case "ability_shovel" -> openAbilityInfo(
-                    player, "sʜᴏᴠᴇʟ", Material.DIAMOND_SHOVEL);
+                    player,
+                    "sʜᴏᴠᴇʟ",
+                    Material.DIAMOND_SHOVEL
+            );
 
             case "ability_hoe" -> openAbilityInfo(
-                    player, "ʜᴏᴇ", Material.DIAMOND_HOE);
+                    player,
+                    "ʜᴏᴇ",
+                    Material.DIAMOND_HOE
+            );
 
             case "ability_sword" -> openAbilityInfo(
-                    player, "sᴡᴏʀᴅ", Material.DIAMOND_SWORD);
+                    player,
+                    "sᴡᴏʀᴅ",
+                    Material.DIAMOND_SWORD
+            );
+
+            default -> {
+                // Tidak melakukan apa pun.
+            }
         }
     }
 
-    private void openAbilityInfo(Player player, String type,
-                                 Material material) {
-        PlayerData data = plugin.getPlayerData(player.getUniqueId());
-        if (data == null) return;
+    private void openAbilityInfo(
+            Player player,
+            String type,
+            Material material
+    ) {
+        PlayerData data = plugin.getPlayerData(
+                player.getUniqueId()
+        );
 
-        Tier tier = Tier.fromLevel(data.getLevel());
+        if (data == null) {
+            player.closeInventory();
+            return;
+        }
 
-        var inv = Bukkit.createInventory(
-                null, 45, "ᴠᴛ | " + type + " sᴋɪʟʟs");
+        Tier playerTier = Tier.fromLevel(data.getLevel());
 
-        for (int i = 0; i < 45; i++) {
-            inv.setItem(i, new ItemStack(Material.GRAY_STAINED_GLASS_PANE));
+        Inventory inv = Bukkit.createInventory(
+                null,
+                45,
+                "ᴠᴛ | " + type + " sᴋɪʟʟs"
+        );
+
+        ItemStack filler = new ItemStack(
+                Material.GRAY_STAINED_GLASS_PANE
+        );
+
+        var fillerMeta = filler.getItemMeta();
+
+        if (fillerMeta != null) {
+            fillerMeta.setDisplayName(" ");
+            filler.setItemMeta(fillerMeta);
+        }
+
+        for (int i = 0; i < inv.getSize(); i++) {
+            inv.setItem(i, filler);
         }
 
         String[] descriptions = getDescriptions(type);
 
-        int[] slots = {10, 12, 14, 16, 22, 28, 30};
+        int[] slots = {
+                10, 12, 14, 16, 22, 28, 30
+        };
 
         Tier[] tiers = Tier.values();
 
         for (int i = 0; i < tiers.length; i++) {
-            Tier required = tiers[i];
-            boolean unlocked = tier.ordinal() >= required.ordinal();
+
+            Tier requiredTier = tiers[i];
+
+            boolean unlocked =
+                    playerTier.ordinal() >= requiredTier.ordinal();
 
             ItemStack icon = new ItemStack(
-                    unlocked ? material : Material.BARRIER);
+                    unlocked ? material : Material.BARRIER
+            );
 
             var meta = icon.getItemMeta();
 
+            if (meta == null) {
+                continue;
+            }
+
             meta.setDisplayName(
                     (unlocked ? "§a" : "§c")
-                            + required.getDisplayName()
-                            + " §7- §f" + descriptions[i]);
+                            + requiredTier.getDisplayName()
+                            + " §7- §f"
+                            + descriptions[i]
+            );
 
-            meta.setLore(java.util.List.of(
+            meta.setLore(List.of(
                     "§7Required level: §f"
-                            + required.getMinimumLevel(),
-                    "§7Status: " + (unlocked
+                            + requiredTier.getMinimumLevel(),
+
+                    "§7Maximum Mana: §b"
+                            + requiredTier.getMaxMana(),
+
+                    "§7Status: "
+                            + (unlocked
                             ? "§aᴜɴʟᴏᴄᴋᴇᴅ"
                             : "§cʟᴏᴄᴋᴇᴅ"),
-                    "§8Skill implementation coming in ability module."
+
+                    " ",
+
+                    unlocked
+                            ? "§eᴜɴʟᴏᴄᴋᴇᴅ ᴀᴜᴛᴏᴍᴀᴛɪᴄᴀʟʟʏ"
+                            : "§cʀᴇᴀᴄʜ ʟᴇᴠᴇʟ "
+                            + requiredTier.getMinimumLevel(),
+
+                    "§8Ability system will be connected."
             ));
 
             icon.setItemMeta(meta);
             inv.setItem(slots[i], icon);
         }
 
+        // Back button.
         ItemStack back = new ItemStack(Material.ARROW);
+
         var backMeta = back.getItemMeta();
-        backMeta.setDisplayName("§eʙᴀᴄᴋ");
-        back.setItemMeta(backMeta);
+
+        if (backMeta != null) {
+            backMeta.setDisplayName("§eʙᴀᴄᴋ");
+            backMeta.setLore(List.of(
+                    "§7Kembali ke daftar abilities."
+            ));
+
+            back.setItemMeta(backMeta);
+        }
+
         inv.setItem(40, back);
 
         player.openInventory(inv);
     }
 
     private String[] getDescriptions(String type) {
+
         return switch (type) {
+
             case "ᴘɪᴄᴋᴀxᴇ" -> new String[]{
                     "Nature Touch",
                     "Earth Power",
