@@ -76,6 +76,7 @@ public final class VortexTools extends JavaPlugin implements Listener {
         }
 
         startManaRegeneration();
+        startHudTask();
 
         for (Player player : getServer().getOnlinePlayers()) {
             loadPlayer(player);
@@ -184,8 +185,47 @@ public final class VortexTools extends JavaPlugin implements Listener {
         return ChatColor.translateAlternateColorCodes('&', text);
     }
 
+    private void startHudTask() {
+        getServer().getScheduler().runTaskTimer(
+                this,
+                () -> {
+                    for (Player player : getServer().getOnlinePlayers()) {
+                        PlayerData data = getPlayerData(
+                                player.getUniqueId());
+
+                        if (data == null) continue;
+
+                        Tier tier = Tier.fromLevel(data.getLevel());
+
+                        int maxMana = tier.getMaxMana();
+                        int mana = Math.min(
+                                data.getMana(), maxMana);
+
+                        String hud = "§8[ §b"
+                                + tier.getDisplayName()
+                                + " §8] "
+                                + "§8[ §fLVL "
+                                + data.getLevel()
+                                + " §8] "
+                                + "§8[ §bMANA "
+                                + mana + "§7/"
+                                + maxMana
+                                + " §8]";
+
+                        player.sendActionBar(
+                                net.kyori.adventure.text.Component
+                                        .text(hud));
+                    }
+                },
+                20L,
+                20L
+        );
+    }
+
     private void startManaRegeneration() {
-        int amount = getConfig().getInt("mana.regeneration", 5);
+        int amount = getConfig().getInt(
+                "mana.regeneration", 5);
+
         int interval = getConfig().getInt(
                 "mana.regeneration-interval-seconds", 5);
 
